@@ -41,7 +41,7 @@ export function createSubthreadCreator(): CreateSubthread {
     if (threadId === undefined) return null;
     const fork = await findLiveThread(threads, threadId);
     if (fork?.parentThreadId === sourceThreadId) {
-      return { threadId, linked: true };
+      return { threadId, linked: fork.visibility === "visible" };
     }
     if (fork === null || fork.parentThreadId !== null) {
       unlinkedForks.delete(key);
@@ -78,6 +78,7 @@ export function createSubthreadCreator(): CreateSubthread {
       }
       const fork = await threads.fork({
         sourceThreadId,
+        visibility: "hidden",
         ...(sourceSeqEnd === undefined ? {} : { sourceSeqEnd }),
       });
       threadId = fork.id;

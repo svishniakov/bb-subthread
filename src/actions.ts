@@ -89,8 +89,7 @@ export function createActions(): SubthreadActions {
           context.navigate.toThread(result.threadId);
           return;
         case "unlinked":
-          context.navigate.toThread(result.threadId);
-          toast.error("Subthread created, but not placed in the tree", {
+          toast.error("Could not place the subthread in the tree", {
             description: failureText(result.error),
             action: {
               label: "Retry",

@@ -206,6 +206,7 @@ describe("running an action", () => {
     await evaluateReply(true)?.run(MESSAGE_RUN);
     expect(threads.api.fork).toHaveBeenCalledExactlyOnceWith({
       sourceThreadId: "source",
+      visibility: "hidden",
       sourceSeqEnd: 42,
     });
     expect(toThread.mock.calls).toEqual([["fork-1"]]);
@@ -230,20 +231,24 @@ describe("running an action", () => {
     });
   });
 
-  it("opens a fork that was not nested and offers Retry", async () => {
+  it("stays in the source thread when the fork was not nested and offers Retry", async () => {
     threads.api.update.mockRejectedValueOnce(
       new Error("HTTP 400: Parent thread is invalid"),
     );
     await evaluate("new-subthread", null)?.run(MENU_RUN);
-    expect(toThread.mock.calls).toEqual([["fork-1"]]);
+    expect(toThread).not.toHaveBeenCalled();
 
     const options = vi.mocked(toast.error).mock.calls[0]?.[1];
     expect(options?.description).toBe("Parent thread is invalid");
     const retry = options?.action as unknown as { onClick(): void };
     retry.onClick();
     await vi.waitFor(() =>
-      expect(threads.read("fork-1")?.parentThreadId).toBe("source"),
+      expect(toThread.mock.calls).toEqual([["fork-1"]]),
     );
+    expect(threads.read("fork-1")).toMatchObject({
+      visibility: "visible",
+      parentThreadId: "source",
+    });
     expect(threads.api.fork).toHaveBeenCalledOnce();
   });
 });

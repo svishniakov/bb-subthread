@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-subthread",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Branch a conversation into subthreads that stay in the BB sidebar tree.",
   "type": "module",
   "keywords": [

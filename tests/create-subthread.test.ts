@@ -11,7 +11,21 @@ function setup(source: Partial<FakeThread> = {}) {
 }
 
 describe("creating a subthread", () => {
-  it("forks without a prompt or environment and nests the fork", async () => {
+  it.each([
+    ["the latest turn", {}],
+    ["a chosen reply", { sourceSeqEnd: 42 }],
+  ])("starts with an empty timeline from %s", async (_label, point) => {
+    const { threads, create } = setup();
+    await create(threads.api, { ...LATEST, ...point });
+    expect(threads.showsSourceTimeline("fork-1")).toBe(false);
+    expect(threads.read("fork-1")).toMatchObject({
+      visibility: "visible",
+      parentThreadId: "source",
+      parentNotifications: "off",
+    });
+  });
+
+  it("forks without a prompt, title or environment and nests the fork", async () => {
     const { threads, create } = setup();
 
     await expect(create(threads.api, LATEST)).resolves.toEqual({
@@ -20,7 +34,7 @@ describe("creating a subthread", () => {
     });
 
     expect(threads.api.fork.mock.calls).toEqual([
-      [{ sourceThreadId: "source" }],
+      [{ sourceThreadId: "source", visibility: "hidden" }],
     ]);
     expect(threads.api.update.mock.calls).toEqual([
       [
@@ -39,6 +53,7 @@ describe("creating a subthread", () => {
     await create(threads.api, { ...LATEST, sourceSeqEnd: 42 });
     expect(threads.api.fork).toHaveBeenCalledExactlyOnceWith({
       sourceThreadId: "source",
+      visibility: "hidden",
       sourceSeqEnd: 42,
     });
   });
@@ -108,11 +123,12 @@ describe("a fork that could not be nested", () => {
     return context;
   }
 
-  it("stays visible and is nested by the next click instead of forking again", async () => {
+  it("stays hidden and is nested by the next click instead of forking again", async () => {
     const { threads, create } = await setupUnlinked();
     expect(threads.read("fork-1")).toMatchObject({
-      visibility: "visible",
+      visibility: "hidden",
       archivedAt: null,
+      parentThreadId: null,
     });
 
     await expect(create(threads.api, LATEST)).resolves.toEqual({
@@ -120,17 +136,33 @@ describe("a fork that could not be nested", () => {
       threadId: "fork-1",
     });
     expect(threads.api.fork).toHaveBeenCalledOnce();
-    expect(threads.read("fork-1")?.parentThreadId).toBe("source");
+    expect(threads.read("fork-1")).toMatchObject({
+      visibility: "visible",
+      parentThreadId: "source",
+    });
   });
 
-  it("is opened without a second update when bb had applied the first one", async () => {
-    const { threads, create } = await setupUnlinked();
-    threads.write("fork-1", { parentThreadId: "source" });
+  it("is opened without a second update when only the response was lost", async () => {
+    const { threads, create } = setup();
+    threads.loseUpdateResponse(new TypeError("Failed to fetch"));
+    await expect(create(threads.api, LATEST)).resolves.toMatchObject({
+      kind: "unlinked",
+      threadId: "fork-1",
+    });
     await expect(create(threads.api, LATEST)).resolves.toEqual({
       kind: "created",
       threadId: "fork-1",
     });
     expect(threads.api.update).toHaveBeenCalledOnce();
+  });
+
+  it("is not opened while it has the right parent but is still hidden", async () => {
+    const { threads, create } = await setupUnlinked();
+    threads.write("fork-1", { parentThreadId: "source" });
+    await create(threads.api, LATEST);
+    expect(threads.api.update).toHaveBeenCalledTimes(2);
+    expect(threads.api.fork).toHaveBeenCalledOnce();
+    expect(threads.read("fork-1")?.visibility).toBe("visible");
   });
 
   it.each([

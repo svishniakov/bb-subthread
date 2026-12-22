@@ -2,9 +2,9 @@
 
 [English](#english)
 
-В меню треда выберите **New subthread**. BB откроет новую ветку и перенесёт в неё историю беседы до последнего завершённого хода включительно. Чтобы переключаться между ветками, раскройте исходный тред на боковой панели.
+В меню треда выберите **New subthread**. Агент получит контекст беседы до последнего завершённого хода включительно. В новой ветке вы увидите только её собственные сообщения. Чтобы перечитать исходную переписку, откройте родительский тред на боковой панели.
 
-Если хотите обсудить более раннюю идею, выберите **New subthread from here** в меню нужного ответа. BB перенесёт весь ход агента, даже если в нём было несколько сообщений. Некоторые провайдеры позволяют ветвиться только с конца беседы.
+Если хотите обсудить более раннюю идею, выберите **New subthread from here** в меню нужного ответа. В контекст попадёт весь ход агента, даже если в нём было несколько сообщений. Некоторые провайдеры позволяют ветвиться только с конца беседы.
 
 Чтобы добавить существующий Side chat в дерево, выберите **Show side chat in tree** в меню исходного треда, затем нужный чат. Он появится в дереве со всей перепиской.
 
@@ -20,7 +20,7 @@ bb plugin install https://github.com/svishniakov/bb-subthread
 
 ## English
 
-Split a long conversation into topics you can reopen from the BB sidebar. A new branch starts with the conversation through the turn you choose. Later replies stay in that branch.
+Split a long conversation into topics you can reopen from the BB sidebar. Your agent keeps the context through the turn you choose. The new branch shows only its own messages. Open the parent thread to read the earlier conversation.
 
 ### Install
 
@@ -44,7 +44,7 @@ For example, start with a release plan and open separate branches for pricing an
 
 ### What carries over
 
-Subthread uses BB's native fork. BB includes the entire turn you select, even if it contains several messages. Some providers can only fork from the latest turn.
+Subthread uses BB's native fork. The agent's context includes the entire turn you select, even if it contains several messages. Some providers can only fork from the latest turn.
 
 BB reuses the source environment, so threads can read and change the same files. Forking a conversation does not create a separate Git worktree.
 

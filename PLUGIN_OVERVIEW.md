@@ -2,7 +2,7 @@ Suppose a release planning discussion turns to pricing. Open the thread menu and
 
 ## Choose where to branch
 
-Use **New subthread from here** on an earlier assistant reply to pick up that idea. BB includes the entire turn containing that reply and leaves out later turns.
+Use **New subthread from here** on an earlier assistant reply to pick up that idea. The agent keeps the context through the end of that turn. The new branch shows only its own messages.
 
 To keep an existing side chat in the sidebar, choose **Show side chat in tree** from the original thread. Its messages stay intact.
 

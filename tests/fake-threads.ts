@@ -36,6 +36,7 @@ export function makeSideChat(overrides: Partial<FakeThread> = {}): FakeThread {
 
 export function createFakeThreads(initial: readonly FakeThread[]) {
   const stored = new Map(initial.map((thread) => [thread.id, thread]));
+  const withSourceTimeline = new Set<string>();
   let forkCount = 0;
 
   const api = {
@@ -71,6 +72,7 @@ export function createFakeThreads(initial: readonly FakeThread[]) {
         visibility: visibility ?? "visible",
       });
       stored.set(fork.id, fork);
+      if (fork.visibility === "visible") withSourceTimeline.add(fork.id);
       return fork;
     }),
     update: vi.fn<ThreadsApi["update"]>(async ({ threadId, ...changes }) => {
@@ -85,6 +87,14 @@ export function createFakeThreads(initial: readonly FakeThread[]) {
   return {
     api,
     read: (threadId: string) => stored.get(threadId),
+    showsSourceTimeline: (threadId: string) => withSourceTimeline.has(threadId),
+    loseUpdateResponse: (error: unknown) => {
+      const update = api.update.getMockImplementation();
+      api.update.mockImplementationOnce(async (args) => {
+        await update?.(args);
+        throw error;
+      });
+    },
     write: (threadId: string, changes: Partial<FakeThread>) => {
       const thread = stored.get(threadId);
       if (thread === undefined) throw new Error(`Unknown thread ${threadId}`);

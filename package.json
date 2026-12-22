@@ -1,0 +1,65 @@
+{
+  "name": "bb-plugin-subthread",
+  "version": "0.1.0",
+  "description": "Branch a conversation into subthreads that stay in the BB sidebar tree.",
+  "type": "module",
+  "keywords": [
+    "bb-plugin",
+    "threads",
+    "subthreads",
+    "fork",
+    "side-chat",
+    "sidebar"
+  ],
+  "homepage": "https://github.com/svishniakov/bb-subthread#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/svishniakov/bb-subthread.git"
+  },
+  "bugs": {
+    "url": "https://github.com/svishniakov/bb-subthread/issues"
+  },
+  "engines": {
+    "bb": ">=0.52",
+    "bbPluginSdk": ">=0.6.255"
+  },
+  "bb": {
+    "name": "Subthread",
+    "description": "Branch a conversation into subthreads that stay in the BB sidebar tree.",
+    "branding": {
+      "icon": "./assets/icon.svg"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx"
+  },
+  "bbMarketplace": {
+    "category": "thread-management"
+  },
+  "files": [
+    "app.tsx",
+    "server.ts",
+    "src",
+    "assets",
+    "dist",
+    "PLUGIN_OVERVIEW.md"
+  ],
+  "scripts": {
+    "build": "bb plugin build",
+    "prepack": "npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "jsdom": "^29.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.2"
+  }
+}
